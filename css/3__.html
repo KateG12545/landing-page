@@ -1,0 +1,79 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузка CSS файла</title>
+    <script>
+        // Функция для загрузки CSS файла
+        function loadCSSFile(url, callback) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = url;
+            
+            link.onload = function() {
+                callback(null, link);
+            };
+            
+            link.onerror = function() {
+                callback(new Error(`Не удалось загрузить CSS файл: ${url}`), null);
+            };
+            
+            document.head.appendChild(link);
+        }
+
+        // Загрузка CSS файла при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCSSFile('styles.css', function(error, link) {
+                if (error) {
+                    // Создаем сообщение об ошибке
+                    const errorDiv = document.createElement('div');
+                    errorDiv.style.cssText = `
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        background-color: #f8d7da;
+                        color: #721c24;
+                        padding: 15px;
+                        text-align: center;
+                        border-bottom: 1px solid #f5c6cb;
+                        font-family: Arial, sans-serif;
+                        z-index: 1000;
+                    `;
+                    errorDiv.textContent = error.message;
+                    
+                    document.body.appendChild(errorDiv);
+                    
+                    // Убираем сообщение через 5 секунд
+                    setTimeout(() => {
+                        errorDiv.remove();
+                    }, 5000);
+                    
+                    console.error('Ошибка загрузки CSS:', error);
+                } else {
+                    console.log('CSS файл успешно загружен:', link.href);
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <div style="padding: 20px; text-align: center;">
+        <h1>Демонстрационная страница</h1>
+        <p>Эта страница загружает внешний CSS файл с помощью JavaScript.</p>
+        <p>Проверьте консоль браузера для просмотра статуса загрузки.</p>
+        
+        <!-- Демонстрация стилей из CSS файла -->
+        <div style="margin-top: 30px;">
+            <button style="background-color: var(--bs-primary); color: white; padding: 10px 20px; border: none; border-radius: 5px;">
+                Кнопка с цветом из CSS
+            </button>
+            
+            <div style="margin-top: 20px; color: var(--bs-secondary);">
+                Текст с цветом из переменных CSS
+            </div>
+        </div>
+    </div>
+</body>
+</html>
